@@ -21,6 +21,14 @@ class WorkMode(str, Enum):
     ONSITE = "onsite"
 
 
+class EmploymentType(str, Enum):
+    FULL_TIME = "full_time"
+    PART_TIME = "part_time"
+    CONTRACT = "contract"
+    INTERNSHIP = "internship"
+    FREELANCE = "freelance"
+
+
 class Job(Base):
     __tablename__ = "jobs"
 
@@ -57,6 +65,17 @@ class Job(Base):
         ),
         default=WorkMode.REMOTE,
         server_default="remote",
+        nullable=False,
+    )
+
+    employment_type: Mapped[EmploymentType] = mapped_column(
+        SAEnum(
+            EmploymentType,
+            name="employmenttype",
+            values_callable=lambda enum_cls: [item.value for item in enum_cls],
+        ),
+        default=EmploymentType.FULL_TIME,
+        server_default="full_time",
         nullable=False,
     )
 

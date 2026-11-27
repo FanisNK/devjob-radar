@@ -8,7 +8,7 @@ from app.schemas.job import JobCreate, JobResponse
 from app.services import job_service
 from app.core.security import get_current_user
 from app.models.user import User
-from app.models.job import WorkMode
+from app.models.job import WorkMode, EmploymentType
 
 # Create a router for all job-related API endpoints.
 router = APIRouter(
@@ -47,6 +47,7 @@ def read_jobs(
     company: str | None = Query(default=None),
     location: str | None = Query(default=None),
     work_mode: WorkMode | None = Query(default=None),
+    employment_type: EmploymentType | None = Query(default=None),
     min_salary: int | None = Query(default=None, ge=0),
     max_salary: int | None = Query(default=None, ge=0),
     sort_by: Literal["created_at", "salary_desc", "salary_asc"] = Query(
@@ -64,6 +65,7 @@ def read_jobs(
         company=company,
         location=location,
         work_mode=work_mode,
+        employment_type=employment_type,
         min_salary=min_salary,
         max_salary=max_salary,
         sort_by=sort_by,

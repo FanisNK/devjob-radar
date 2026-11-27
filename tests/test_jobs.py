@@ -677,3 +677,71 @@ def test_filter_jobs_with_invalid_work_mode(authenticated_client):
     )
 
     assert response.status_code == 422
+
+
+
+# Test filtering jobs by employment type.
+import pytest
+
+
+@pytest.mark.parametrize(
+    "employment_type",
+    [
+        "full_time",
+        "part_time",
+        "contract",
+        "internship",
+        "freelance",
+    ],
+)
+def test_filter_jobs_by_employment_type(
+    authenticated_client,
+    employment_type,
+):
+    job_data = {
+        "title": "Python Backend Developer",
+        "company": "Test Company",
+        "description": "Test job description",
+        "salary_min": 2000,
+        "salary_max": 3000,
+        "url": f"https://example.com/jobs/{employment_type}",
+        "employment_type": employment_type,
+    }
+
+    create_response = authenticated_client.post(
+        "/api/v1/jobs/",
+        json=job_data,
+    )
+
+    assert create_response.status_code == 201
+    assert create_response.json()["employment_type"] == employment_type
+
+    response = authenticated_client.get(
+        f"/api/v1/jobs/?employment_type={employment_type}"
+    )
+
+    assert response.status_code == 200
+
+    jobs = response.json()
+
+    assert len(jobs) == 1
+    assert jobs[0]["employment_type"] == employment_type
+
+
+# Test filtering jobs when no employment type matches.
+def test_filter_jobs_by_employment_type_no_matches(authenticated_client):
+    response = authenticated_client.get(
+        "/api/v1/jobs/?employment_type=internship"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+# Test that invalid employment types are rejected.
+def test_filter_jobs_with_invalid_employment_type(authenticated_client):
+    response = authenticated_client.get(
+        "/api/v1/jobs/?employment_type=temporary"
+    )
+
+    assert response.status_code == 422

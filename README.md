@@ -58,8 +58,8 @@ MyDevjob_radar/
 ### 1. Clone the repository
 
 ```bash
-git clone <REPOSITORY_URL>
-cd MyDevjob_radar
+git clone https://github.com/FanisNK/devjob-radar.git
+cd devjob-radar
 ```
 
 ### 2. Create a virtual environment

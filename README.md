@@ -31,7 +31,7 @@ The project demonstrates backend development fundamentals, including REST API de
 ## Project Structure
 
 ```text
-MyDevjob_radar/
+devjob-radar/
 ├── app/
 │   ├── api/
 │   │   └── endpoints/

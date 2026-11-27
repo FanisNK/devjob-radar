@@ -1,9 +1,24 @@
 from datetime import datetime
+from enum import Enum
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (
+    DateTime,
+    Enum as SAEnum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+
+
+class WorkMode(str, Enum):
+    REMOTE = "remote"
+    HYBRID = "hybrid"
+    ONSITE = "onsite"
 
 
 class Job(Base):
@@ -32,6 +47,17 @@ class Job(Base):
     location: Mapped[str | None] = mapped_column(
         String(255),
         nullable=True,
+    )
+
+    work_mode: Mapped[WorkMode] = mapped_column(
+        SAEnum(
+            WorkMode,
+            name="workmode",
+            values_callable=lambda enum_cls: [item.value for item in enum_cls],
+        ),
+        default=WorkMode.REMOTE,
+        server_default="remote",
+        nullable=False,
     )
 
     description: Mapped[str | None] = mapped_column(

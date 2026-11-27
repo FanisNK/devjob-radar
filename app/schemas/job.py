@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.models.job import WorkMode
+
 
 # Define the data required to create a new job.
 # Pydantic validates incoming data before it reaches the database.
@@ -9,6 +11,7 @@ class JobCreate(BaseModel):
     title: str = Field(min_length=1, max_length=255)
     company: str = Field(min_length=1, max_length=255)
     location: str | None = Field(default=None, max_length=255)
+    work_mode: WorkMode = Field(default=WorkMode.REMOTE)
     description: str | None = None
     salary_min: int | None = Field(default=None, ge=0)
     salary_max: int | None = Field(default=None, ge=0)
@@ -36,6 +39,7 @@ class JobResponse(BaseModel):
     title: str
     company: str
     location: str | None
+    work_mode: WorkMode
     description: str | None
     salary_min: int | None
     salary_max: int | None

@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models.job import Job
+from app.models.job import Job, WorkMode
 from app.schemas.job import JobCreate
 
 
@@ -18,6 +18,7 @@ def create_job(
     title=job_data.title,
     company=job_data.company,
     location=job_data.location,
+    work_mode=job_data.work_mode,
     description=job_data.description,
     salary_min=job_data.salary_min,
     salary_max=job_data.salary_max,
@@ -55,6 +56,7 @@ def get_jobs(
           search: str | None = None,
           company: str | None = None,
           location: str | None = None,
+          work_mode: WorkMode | None = None,
           min_salary: int | None = None,
           max_salary: int | None = None,
   ) -> list[Job]:
@@ -77,6 +79,11 @@ def get_jobs(
   if location:
     statement = statement.where(
       Job.location.ilike(f"%{location}%")
+    )
+
+  if work_mode is not None:
+    statement = statement.where(
+      Job.work_mode == work_mode
     )
 
   # Filter jobs by minimum desired salary.
@@ -141,6 +148,7 @@ def update_job(
   job.title = job_data.title
   job.company = job_data.company
   job.location = job_data.location
+  job.work_mode = job_data.work_mode
   job.description = job_data.description
   job.salary_min = job_data.salary_min
   job.salary_max = job_data.salary_max

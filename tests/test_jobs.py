@@ -1,3 +1,5 @@
+import pytest
+
 # Test that the API returns a list of jobs.
 def test_read_jobs(authenticated_client):
     response = authenticated_client.get("/api/v1/jobs/")
@@ -617,6 +619,61 @@ def test_sort_jobs_with_invalid_sort_by(client, auth_headers):
     response = client.get(
         "/api/v1/jobs/?sort_by=banana",
         headers=auth_headers,
+    )
+
+    assert response.status_code == 422
+
+
+# Test that the API filters jobs by work mode.
+@pytest.mark.parametrize("work_mode", ["remote", "hybrid", "onsite"])
+def test_filter_jobs_by_work_mode(authenticated_client, work_mode):
+    job_data = {
+        "title": "Python Backend Developer",
+        "company": "Test Company",
+        "description": "Test job description",
+        "salary_min": 2000,
+        "salary_max": 3000,
+        "url": f"https://example.com/jobs/work-mode-{work_mode}",
+        "work_mode": work_mode,
+    }
+
+    # Create a job with the selected work mode.
+    create_response = authenticated_client.post(
+        "/api/v1/jobs/",
+        json=job_data,
+    )
+
+    assert create_response.status_code == 201
+    assert create_response.json()["work_mode"] == work_mode
+
+    # Request jobs with the selected work mode.
+    response = authenticated_client.get(
+        f"/api/v1/jobs/?work_mode={work_mode}"
+    )
+
+    assert response.status_code == 200
+
+    jobs = response.json()
+
+    # Check that only jobs with the selected work mode are returned.
+    assert len(jobs) == 1
+    assert jobs[0]["work_mode"] == work_mode
+
+
+# Test that the API returns an empty list when no jobs match the work mode.
+def test_filter_jobs_by_work_mode_no_matches(authenticated_client):
+    response = authenticated_client.get(
+        "/api/v1/jobs/?work_mode=hybrid"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+# Test that the API rejects an invalid work mode.
+def test_filter_jobs_with_invalid_work_mode(authenticated_client):
+    response = authenticated_client.get(
+        "/api/v1/jobs/?work_mode=flexible"
     )
 
     assert response.status_code == 422

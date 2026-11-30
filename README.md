@@ -107,7 +107,7 @@ devjob-radar/
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.14.2
 - PostgreSQL
 - Git
 

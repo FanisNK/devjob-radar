@@ -879,3 +879,14 @@ def test_filter_jobs_by_date_no_matches(authenticated_client):
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_filter_jobs_with_invalid_date_range(authenticated_client):
+    response = authenticated_client.get(
+        "/api/v1/jobs/?created_after=2026-11-30&created_before=2026-11-01"
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "created_after must be before or equal to created_before"
+    )

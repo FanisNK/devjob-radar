@@ -59,6 +59,17 @@ def read_jobs(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    # Validate the date range
+    if (
+        created_after is not None
+        and created_before is not None
+        and created_after > created_before
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="created_after must be before or equal to created_before",
+        )
+
     return job_service.get_jobs(
         db,
         user_id=current_user.id,

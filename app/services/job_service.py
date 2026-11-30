@@ -1,4 +1,4 @@
-
+from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -62,6 +62,8 @@ def get_jobs(
     work_mode: WorkMode | None = None,
     min_salary: int | None = None,
     max_salary: int | None = None,
+    created_after: date | None = None,
+    created_before: date | None = None,
 ) -> list[Job]:
 
     statement = select(Job).where(Job.user_id == user_id)
@@ -106,6 +108,28 @@ def get_jobs(
     if max_salary is not None:
         statement = statement.where(
             Job.salary_min <= max_salary
+        )
+
+    # Filter jobs published on or after the selected date.
+    if created_after is not None:
+        start_date = datetime.combine(
+            created_after,
+            time.min,
+            tzinfo=timezone.utc,
+        )
+        statement = statement.where(
+            Job.created_at >= start_date
+        )
+
+    # Filter jobs published on or before the selected date.
+    if created_before is not None:
+        end_date = datetime.combine(
+            created_before + timedelta(days=1),
+            time.min,
+            tzinfo=timezone.utc,
+        )
+        statement = statement.where(
+            Job.created_at < end_date
         )
 
     # Sort jobs based on the selected option.

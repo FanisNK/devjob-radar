@@ -1,4 +1,5 @@
 import pytest
+from datetime import datetime, timezone
 
 # Test that the API returns a list of jobs.
 def test_read_jobs(authenticated_client):
@@ -745,3 +746,136 @@ def test_filter_jobs_with_invalid_employment_type(authenticated_client):
     )
 
     assert response.status_code == 422
+
+
+# Test that the API filters jobs by publication date.
+def test_filter_jobs_created_after(authenticated_client):
+    job_data = {
+        "title": "Python Backend Developer",
+        "company": "Date Test Company",
+        "description": "Test job description",
+        "salary_min": 2000,
+        "salary_max": 3000,
+        "url": "https://example.com/jobs/date-after-test",
+    }
+
+    # Create a job for the date filter test.
+    create_response = authenticated_client.post(
+        "/api/v1/jobs/",
+        json=job_data,
+    )
+
+    assert create_response.status_code == 201
+
+    created_job = create_response.json()
+
+    # Extract the date when the job was created.
+    created_at = datetime.fromisoformat(
+        created_job["created_at"].replace("Z", "+00:00")
+    )
+
+    # Use the job creation date as the filter boundary.
+    created_after = created_at.date().isoformat()
+
+    response = authenticated_client.get(
+        f"/api/v1/jobs/?created_after={created_after}"
+    )
+
+    assert response.status_code == 200
+
+    jobs = response.json()
+
+    # Check that the created job is included in the results.
+    assert len(jobs) == 1
+    assert jobs[0]["title"] == job_data["title"]
+
+
+# Test that the API filters jobs by publication date.
+def test_filter_jobs_created_before(authenticated_client):
+    job_data = {
+        "title": "Python Backend Developer",
+        "company": "Date Test Company",
+        "description": "Test job description",
+        "salary_min": 2000,
+        "salary_max": 3000,
+        "url": "https://example.com/jobs/date-before-test",
+    }
+
+    # Create a job for the date filter test.
+    create_response = authenticated_client.post(
+        "/api/v1/jobs/",
+        json=job_data,
+    )
+
+    assert create_response.status_code == 201
+
+    created_job = create_response.json()
+
+    # Extract the job creation date.
+    created_at = datetime.fromisoformat(
+        created_job["created_at"].replace("Z", "+00:00")
+    )
+
+    created_before = created_at.date().isoformat()
+
+    response = authenticated_client.get(
+        f"/api/v1/jobs/?created_before={created_before}"
+    )
+
+    assert response.status_code == 200
+
+    jobs = response.json()
+
+    # Check that the created job is included in the results.
+    assert len(jobs) == 1
+    assert jobs[0]["title"] == job_data["title"]
+
+
+# Test that the API filters jobs within a date range.
+def test_filter_jobs_by_date_range(authenticated_client):
+    job_data = {
+        "title": "Python Backend Developer",
+        "company": "Date Range Test Company",
+        "description": "Test job description",
+        "salary_min": 2000,
+        "salary_max": 3000,
+        "url": "https://example.com/jobs/date-range-test",
+    }
+
+    # Create a job for the date range test.
+    create_response = authenticated_client.post(
+        "/api/v1/jobs/",
+        json=job_data,
+    )
+
+    assert create_response.status_code == 201
+
+    created_job = create_response.json()
+
+    created_at = datetime.fromisoformat(
+        created_job["created_at"].replace("Z", "+00:00")
+    )
+
+    job_date = created_at.date().isoformat()
+
+    response = authenticated_client.get(
+        f"/api/v1/jobs/?created_after={job_date}&created_before={job_date}"
+    )
+
+    assert response.status_code == 200
+
+    jobs = response.json()
+
+    # Check that the job is included in the selected date range.
+    assert len(jobs) == 1
+    assert jobs[0]["title"] == job_data["title"]
+
+
+# Test that the API returns no jobs for an unmatched date range.
+def test_filter_jobs_by_date_no_matches(authenticated_client):
+    response = authenticated_client.get(
+        "/api/v1/jobs/?created_after=2020-01-01&created_before=2020-01-02"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []

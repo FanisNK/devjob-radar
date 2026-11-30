@@ -1,3 +1,4 @@
+from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -50,6 +51,8 @@ def read_jobs(
     employment_type: EmploymentType | None = Query(default=None),
     min_salary: int | None = Query(default=None, ge=0),
     max_salary: int | None = Query(default=None, ge=0),
+    created_after: date | None = Query(default=None),
+    created_before: date | None = Query(default=None),
     sort_by: Literal["created_at", "salary_desc", "salary_asc"] = Query(
         default="created_at"
     ),
@@ -68,6 +71,8 @@ def read_jobs(
         employment_type=employment_type,
         min_salary=min_salary,
         max_salary=max_salary,
+        created_after=created_after,
+        created_before=created_before,
         sort_by=sort_by,
     )
 

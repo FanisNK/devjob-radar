@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.application import Application
+from app.models.job import Job
 from app.schemas.application import ApplicationCreate, ApplicationUpdate
 
 
@@ -11,10 +12,21 @@ def create_application(
         application_data: ApplicationCreate,
         user_id: int,
 ) -> Application:
+  # A user can apply only to a job in their own list.
+  job = db.scalar(
+    select(Job).where(
+      Job.id == application_data.job_id,
+      Job.user_id == user_id,
+    )
+  )
+
+  if job is None:
+    raise ValueError("Job not found")
+
   # Create a new application object.
   new_application = Application(
     user_id=user_id,
-    job_id=application_data.job_id,
+    job_id=job.id,
     notes=application_data.notes,
   )
 

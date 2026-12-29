@@ -34,10 +34,15 @@ def create_application_endpoint(
       application_data=application_data,
       user_id=current_user.id,
     )
+  except ValueError as error:
+    raise HTTPException(
+      status_code=status.HTTP_404_NOT_FOUND,
+      detail=str(error),
+    )
   except IntegrityError:
     raise HTTPException(
       status_code=status.HTTP_409_CONFLICT,
-      detail="Application already exists or job does not exist",
+      detail="Application already exists",
     )
 
 

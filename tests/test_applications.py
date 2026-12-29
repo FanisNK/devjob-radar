@@ -21,6 +21,42 @@ def test_create_application(authenticated_client, sample_job):
   assert "user_id" in data
 
 
+def test_create_application_for_another_users_job_is_rejected(
+        client,
+        auth_headers,
+        second_user_auth_headers,
+        sample_job,
+):
+  response = client.post(
+    "/api/v1/applications/",
+    headers=second_user_auth_headers,
+    json={"job_id": sample_job.id},
+  )
+
+  assert response.status_code == 404
+  assert response.json()["detail"] == "Job not found"
+
+  # The rejected request must not create an application.
+  owner_response = client.get(
+    "/api/v1/applications/",
+    headers=auth_headers,
+  )
+  assert owner_response.status_code == 200
+  assert owner_response.json() == []
+
+
+def test_create_application_for_nonexistent_job_is_rejected(
+        authenticated_client,
+):
+  response = authenticated_client.post(
+    "/api/v1/applications/",
+    json={"job_id": 999999},
+  )
+
+  assert response.status_code == 404
+  assert response.json()["detail"] == "Job not found"
+
+
 def test_create_duplicate_application(authenticated_client, sample_job):
   # Create the first application.
   authenticated_client.post(
@@ -35,9 +71,7 @@ def test_create_duplicate_application(authenticated_client, sample_job):
   )
 
   assert response.status_code == 409
-  assert response.json()["detail"] == (
-    "Application already exists or job does not exist"
-  )
+  assert response.json()["detail"] == "Application already exists"
 
 
 def test_get_applications(authenticated_client, sample_job):

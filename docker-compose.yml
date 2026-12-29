@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    container_name: devjob_radar_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: devjob_radar
+      POSTGRES_USER: devjob
+      POSTGRES_PASSWORD: devjob_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devjob -d devjob_radar"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: devjob_radar_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://devjob:devjob_password@db:5432/devjob_radar
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
